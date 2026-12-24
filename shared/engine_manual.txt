@@ -1,0 +1,16 @@
+The XR-400 engine requires an oil change every 35 operating
+hours. Its oil capacity is 0.65 liters.
+
+The XR-400 spark plug requires a gap of 0.75 millimeters.
+The spark plug should be inspected every 25 operating hours.
+
+The XR-400 governor maintains an operating speed of
+3,400 RPM under normal load conditions.
+
+The XR-400 air filter must be inspected every 15 operating
+hours and replaced every 100 operating hours.
+
+The XR-400 intake valve clearance is 0.15 millimeters.
+The exhaust valve clearance is 0.20 millimeters.
+
+The XR-400 fuel tank has a capacity of 3.2 liters.

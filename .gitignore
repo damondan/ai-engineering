@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Java
+target/
+*.class
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Generated data and logs
+*.log
+
+# IDE
+.vscode/
+.idea/

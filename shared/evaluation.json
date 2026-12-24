@@ -1,0 +1,62 @@
+[
+    {
+        "id": "icl_01",
+        "category": "instruction_adherence",
+        "input": "Governor",
+        "expected_prefix": "Function:",
+        "expected_tool_calls": 0
+    },
+    {
+        "id": "rag_01",
+        "category": "semantic_retrieval",
+        "input": "What is the recommended distance between the spark plug electrodes on the XR-400?",
+        "expected_values": [0.75],
+        "expected_chunks": [1],
+        "expected_tool_calls": 0
+    },
+    {
+        "id": "rag_02",
+        "category": "multiple_facts",
+        "input": "What are the intake and exhaust valve clearances for the XR-400?",
+        "expected_values": [0.15, 0.20],
+        "expected_chunks": [4],
+        "expected_tool_calls": 0
+    },
+    {
+        "id": "rag_03",
+        "category": "groundedness",
+        "input": "What is the compression ratio of the XR-400?",
+        "expected_meaning": "The document does not contain this information.",
+        "expected_tool_calls": 0
+    },
+    {
+        "id": "memory_01",
+        "category": "conversation",
+        "input": "My XR-400 has a faulty governor.",
+        "expected_meaning": "Acknowledges the faulty governor.",
+        "expected_tool_calls": 0
+    },
+    {
+        "id": "memory_02",
+        "category": "conversation_memory",
+        "input": "Which component did I say was faulty?",
+        "expected_keywords": ["governor"],
+        "expected_tool_calls": 0
+    },
+    {
+        "id": "mcp_01",
+        "category": "tool_execution",
+        "input": "What is the total oil capacity for 13 XR-400 engines?",
+        "expected_values": [8.45],
+        "expected_chunks": [0],
+        "expected_tool_calls": 1
+    },
+    {
+        "id": "agent_01",
+        "category": "sequential_tool_execution",
+        "input": "There are 13 XR-400 engines at each of 7 locations. Using the multiply tool, first calculate the total oil capacity at one location, then use that result to calculate the total oil capacity across all 7 locations.",
+        "expected_values": [59.15],
+        "expected_chunks": [0],
+        "expected_tool_calls": 2
+    }
+]
