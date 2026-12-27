@@ -1,38 +1,46 @@
 # Java AI Engineering
 
-## Step 1 — Startup and configuration
+Use Maven and JDK 21 or newer. Maven compiles for Java 21 even when running
+on JDK 25. Run the following commands from the repository root.
 
-From the repository root on Linux with JDK 21 and Make installed, run
+## Build and test
 
 ```sh
-cd java
-make test
-make run
+mvn -f java/pom.xml clean test
 ```
 
-The test checks six settings against the Python baseline. The entry point
-prints the active model and exits. Neither command calls Ollama or MCP.
+The first build downloads plugins and libraries into the Maven cache.
+The compiler builds the application and Surefire runs two JUnit tests with
+assertions enabled. The tests use scripted model and tool responses and
+require no running services.
 
-- `AppConfig.baseline()` groups the module constants and chat temperature
-  from `python/main.py`. Java records supply a constructor and accessors
-  such as `model()`. The settings control AI behavior in later steps.
-- `Main.main(String[] args)` owns startup, corresponding to Python's
-  explicit entry point. The model line comes from Python's document initialization.
+## Run with local services
 
-The Makefile uses the installed JDK directly. `--release 21` selects the
-Java language and API level, `-d` separates compiled output from source,
-`-cp` locates compiled classes and `-ea` enables test assertions.
-Dependency management for the MCP SDK remains open.
-
-## Shared service for later integration
-
-From the repository root, with the existing server virtual environment, run
+Start Ollama with deepseek-qwen-uncensored:latest and nomic-embed-text:latest installed.
+In a separate terminal, start the shared calculator server if needed.
 
 ```sh
 cd shared/mcp
 .venv/bin/python server.py
 ```
 
-Keep that terminal open during integration tests. The server exposes
-`multiply` over Streamable HTTP at `http://127.0.0.1:8000/mcp`.
-Stop it with Ctrl+C.
+Leave the server running at http://127.0.0.1:8000/mcp. From the repository
+root in another terminal, start the interactive CLI. Type `exit` to quit.
+
+```sh
+mvn -f java/pom.xml compile exec:java
+```
+
+To run the ordered cases in shared/evaluation.json through the same agent, use
+
+```sh
+mvn -f java/pom.xml compile exec:java -Dexec.args=evaluate
+```
+
+Review meaning checks manually. The summary counts deterministic checks only.
+
+## Build configuration
+
+The POM declares Gson for Ollama JSON, the MCP SDK for tool discovery and
+invocation, and Jackson 3 as the SDK's runtime JSON provider. JUnit is
+available only in tests. The exec plugin launches engineering.Main.

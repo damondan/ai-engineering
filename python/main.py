@@ -8,6 +8,11 @@ MCP provides dynamic tool discovery and remote execution through a shared server
 import asyncio
 import json
 import math
+import readline
+# CORE PYTHON — TERMINAL INPUT HANDLING
+# Enable readline support while disabling bracketed paste
+# to prevent terminal escape sequences from entering user input.
+readline.parse_and_bind("set enable-bracketed-paste off")
 from pathlib import Path
 from dataclasses import dataclass
 from contextlib import asynccontextmanager
@@ -18,10 +23,15 @@ from mcp.client.streamable_http import streamable_http_client
 
 
 # 1. CONFIGURATION
+# Load the same RAG instructions as Java for interactive and evaluation turns.
+PROMPT_TEMPLATE = (
+    Path(__file__).resolve().parents[1] / "shared" / "prompt.txt"
+).read_text(encoding="utf-8").rstrip()
+
 # The LLM generates answers; the embedding model represents text as vectors.
 # These names identify models registered with the local Ollama service.
-# MODEL = "deepseek-qwen-uncensored:latest"
-MODEL = "qwen3.5:9b"
+MODEL = "deepseek-qwen-uncensored:latest"
+#MODEL = "qwen3.5:9b"
 EMBEDDING_MODEL = "nomic-embed-text:latest"
 MCP_URL = "http://127.0.0.1:8000/mcp"
 TOP_K = 2  # Maximum number of document chunks retrieved per question.
@@ -221,14 +231,7 @@ async def process_question(question, session, tools, tool_names, messages) -> Tu
     # facts from pretrained knowledge. Retrieval relevance is a separate issue.
     # Tool-use instructions are prompts, not programmatic enforcement.
     # They may also be too restrictive for questions about conversation history.
-    augmented_prompt = (
-        "Use the following document context to answer the question.\n"
-        "If the context does not contain the answer, say so.\n\n"
-        "For multiplication calculations, you must call the multiply tool. "
-        "Do not perform multiplication yourself.\n\n"
-        f"Document context:\n{context}\n\n"
-        f"Question:\n{question}"
-    )
+    augmented_prompt = PROMPT_TEMPLATE.format(context=context, question=question)
 
     # 13. AGENT EXECUTION LOOP (Python orchestration of AI-specific APIs)
     # Build a temporary history so retrieved paragraphs and intermediate tool
