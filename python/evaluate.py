@@ -72,7 +72,8 @@ def evaluate_case(
 
     checks = {}
 
-    # Instruction adherence
+    # Only cases with expected_prefix check formatting. An unwanted "Function:"
+    # on a numerical answer can pass the other checks.
     if "expected_prefix" in case:
         checks["prefix"] = result.answer.strip().startswith(
             case["expected_prefix"]
@@ -111,7 +112,8 @@ def evaluate_case(
 
         # Counts actual recorded executions, not all attempted requests.
         # Does not validate tool names, arguments or sequence.
-        # Verify that no recorded tool execution returned an error.
+        # all([]) is True. A skipped calculation can pass tool_success while
+        # failing tool_count, even when the model supplied the correct number.
         checks["tool_success"] = all(
             not execution["is_error"]
             for execution in result.tool_executions
@@ -125,6 +127,8 @@ async def run_evaluation():
     cases = load_evaluation_cases()
 
     # Preserve dataset order and one history for the dependent memory test.
+    # This also lets agent_01 see the earlier answer from mcp_01. Each
+    # TurnResult counts only the calls made for the current question.
     # Initialize conversation memory using the original
     # system prompt and few-shot examples.
     messages = [

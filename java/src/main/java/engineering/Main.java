@@ -13,11 +13,17 @@ public final class Main {
         // terminal escape sequences from entering user input.
         System.out.print("\u001B[?2004l");
         System.out.flush();
-        // Composition root: both entry modes use the same index, tools and turn logic.
+        // Study path alongside python/main.py: main() prepares the session,
+        // interact() corresponds to conversation(), and Agent.ask handles one
+        // question for either the terminal or the ordered evaluation cases.
         var config = AppConfig.baseline();
+        // Maven loads Main from java/target/classes. Resolve shared files
+        // relative to that directory so the launch directory can vary.
         var shared = Path.of(Main.class.getProtectionDomain().getCodeSource().getLocation().toURI())
                 .resolve("../../../shared").normalize();
         System.out.println("LLM model: " + config.model());
+        // Build the index and discover tools once per run. Try-with-resources
+        // closes the MCP session and HTTP client even if a turn fails.
         try (var http = HttpClient.newHttpClient()) {
             var model = new Ollama(config, http, URI.create("http://127.0.0.1:11434"));
             var index = DocumentIndex.load(shared.resolve("engine_manual.txt"), model);

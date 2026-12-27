@@ -11,10 +11,16 @@ record DocumentIndex(List<Chunk> chunks) {
     record Hit(Chunk chunk, double score) {}
 
     static DocumentIndex load(Path file, Model model) throws IOException, InterruptedException {
+        // DOCUMENT INGESTION AND CHUNKING — Normalize line endings before
+        // splitting on blank lines. A wrapped line stays in its paragraph.
+        // Changing paragraph boundaries can change the IDs in evaluation.json.
         var paragraphs = Arrays.stream(Files.readString(file).replace("\r\n", "\n")
                 .replace('\r', '\n').split("\n\n")).map(String::strip)
                 .filter(s -> !s.isEmpty()).toList();
         if (paragraphs.isEmpty()) throw new IOException("Empty document: " + file);
+        // EMBEDDINGS — One batch preserves input order. Python keeps parallel
+        // chunks[i] and embeddings[i] lists. Here each Chunk pairs them in
+        // memory so the same index can serve every question in this run.
         var vectors = model.embed(paragraphs);
         if (vectors.length != paragraphs.size() || vectors[0].length == 0)
             throw new IOException("Expected one nonempty embedding per document chunk.");
@@ -35,6 +41,8 @@ record DocumentIndex(List<Chunk> chunks) {
     }
 
     static double cosine(double[] a, double[] b) {
+        // Like cosine_similarity in Python, rank by direction. A higher
+        // score means closer alignment, not a probability of correctness.
         if (a.length != b.length) throw new IllegalArgumentException("Vector dimensions differ");
         // Normalizing the dot product measures direction independently of length.
         double dot = 0, aa = 0, bb = 0;

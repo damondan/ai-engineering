@@ -4,6 +4,8 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 
+# Run this diagnostic to isolate MCP from the agent. Here the client chooses
+# the tool and arguments directly. In main.py the model proposes both.
 # 1. MCP SERVER ENDPOINT
 # The address of our independently running shared MCP server.
 MCP_URL = "http://127.0.0.1:8000/mcp"

@@ -28,6 +28,8 @@ record McpTools(McpSyncClient client, List<JsonObject> schemas, Set<String> name
     }
 
     static McpTools connect(URI endpoint) {
+        // Like Python's connect_tools, discover once and keep two views:
+        // schemas tell Ollama what it can request, names gate remote calls.
         var client = clientFor(endpoint);
         try {
             client.initialize();
@@ -54,6 +56,8 @@ record McpTools(McpSyncClient client, List<JsonObject> schemas, Set<String> name
     }
 
     public Optional<Execution> invoke(String name, JsonObject arguments) {
+        // An unknown name produces no execution. For a discovered tool the
+        // SDK sends the arguments to shared/mcp/server.py, where multiply runs.
         if (!names.contains(name)) return Optional.empty();
         Map<String, Object> values = JSON.fromJson(arguments, new com.google.gson.reflect.TypeToken<Map<String, Object>>() {});
         var response = client.callTool(CallToolRequest.builder(name).arguments(values).build());
@@ -61,6 +65,8 @@ record McpTools(McpSyncClient client, List<JsonObject> schemas, Set<String> name
     }
 
     static Execution execution(String name, JsonObject arguments, CallToolResult response) {
+        // Preserve the error flag for evaluation and turn the response into
+        // text for Ollama. Prefer structured data over the text fallback.
         boolean error = Boolean.TRUE.equals(response.isError());
         String content;
         if (error) content = "Tool error: " + response.content();

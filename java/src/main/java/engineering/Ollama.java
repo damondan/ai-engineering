@@ -34,6 +34,8 @@ record Ollama(AppConfig config, HttpClient http, URI base) implements Model {
     }
 
     private JsonObject post(String path, Object body) throws IOException, InterruptedException {
+        // Python's ollama SDK handles this exchange. Java uses Gson for JSON
+        // and the JDK HTTP client to send each request to the local service.
         var request = HttpRequest.newBuilder(base.resolve(path))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.toJson(body))).build();

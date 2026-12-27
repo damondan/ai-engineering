@@ -22,6 +22,10 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 
+# Study path: start at main() for startup, then follow conversation() into
+# process_question() for one turn. Java splits these responsibilities between
+# Main.main, Main.interact and Agent.ask. Both evaluators reuse the turn logic.
+
 # 1. CONFIGURATION
 # Load the same RAG instructions as Java for interactive and evaluation turns.
 PROMPT_TEMPLATE = (
@@ -46,6 +50,8 @@ DOCUMENT = Path(__file__).resolve().parent.parent / "shared" / "engine_manual.tx
 # Explicit startup avoids document I/O and embedding inference on import.
 # The caller initializes the shared in-memory index once per application run.
 def initialize_document():
+    # Java's DocumentIndex.load returns an object. Here the two module-level
+    # lists let every turn reuse the same index across the life of this run.
     global chunks, embeddings
     print(f"LLM model: {MODEL}")
     # 2. DOCUMENT INGESTION (ordinary Python)
@@ -172,6 +178,8 @@ async def connect_tools():
 
 
 async def main():
+    # The index and MCP session live across questions. The async context
+    # manager pauses at yield while conversation() uses the open session.
     await asyncio.to_thread(initialize_document)
     async with connect_tools() as (session, tools, tool_names):
         await conversation(session, tools, tool_names)
@@ -210,6 +218,8 @@ async def process_question(question, session, tools, tool_names, messages) -> Tu
         scores.append((index, score))
 
     # Sort in place by tuple element 1 (the score), highest first.
+    # Python's stable sort preserves manual order for equal scores, matching
+    # DocumentIndex.retrieve in Java.
     scores.sort(key=lambda item: item[1], reverse=True)
 
     # TOP-K: slice the ranked list, then use each index to recover original text.
@@ -224,13 +234,12 @@ async def process_question(question, session, tools, tool_names, messages) -> Tu
     # The LLM receives original document text, not vectors or similarity scores.
     context = "\n\n".join(retrieved_chunks)
 
-    # Adjacent string literals (including f-strings) concatenate implicitly.
-    # The resulting value is one string: instructions + retrieved text + question.
-    # These instructions encourage grounded answers but cannot guarantee them.
-    # Context faithfulness means using supplied evidence rather than inventing
-    # facts from pretrained knowledge. Retrieval relevance is a separate issue.
-    # Tool-use instructions are prompts, not programmatic enforcement.
-    # They may also be too restrictive for questions about conversation history.
+    # Like Java's Conversation.request, fill the two slots in shared/prompt.txt.
+    # The examples in INITIAL_MESSAGES demonstrate the "Function:" format.
+    # The template restricts it to standalone component names such as "Governor".
+    # For "What is my name?", evidence comes from earlier messages. For an
+    # XR-400 specification, the model should rely on the retrieved manual text.
+    # Even a relevant paragraph cannot guarantee a faithful answer.
     augmented_prompt = PROMPT_TEMPLATE.format(context=context, question=question)
 
     # 13. AGENT EXECUTION LOOP (Python orchestration of AI-specific APIs)
@@ -319,8 +328,10 @@ async def process_question(question, session, tools, tool_names, messages) -> Tu
                 "content": content,
             })
 
-        # The next iteration may request another tool using a previous result,
-        # or produce a final answer. No calculation sequence is hardcoded.
+        # Trace agent_01: the first result (8.45) lets the model request
+        # multiply(8.45, 7) on the second inference and answer on the third.
+        # The template asks for this sequence. The loop follows actual calls,
+        # so the evaluator must detect a correct number produced without tools.
 
     # 14. UPDATE CONVERSATION MEMORY
     # Store the original question and final answer (or iteration-limit fallback).

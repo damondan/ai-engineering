@@ -1,0 +1,39 @@
+Application startup
+    │
+    ├── Load configuration
+    ├── Read document
+    ├── Create chunks
+    ├── Generate embeddings
+    ├── Build in-memory vector index
+    └── Discover MCP tools
+            │
+            ▼
+        User question
+            │
+            ▼
+      Query embedding
+            │
+            ▼
+      Cosine similarity
+            │
+            ▼
+      Top-K retrieval
+            │
+            ▼
+      Prompt construction
+      + Conversation history
+      + Retrieved context
+      + Tool definitions
+            │
+            ▼
+       LLM inference ◄──────────┐
+            │                  │
+       Tool requested?         │
+         │         │           │
+        No        Yes          │
+         │         └── MCP execution
+         ▼
+      Final answer
+         │
+         ▼
+      Update memory
